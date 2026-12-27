@@ -2,7 +2,7 @@
 require('dotenv').config({path:require('node:path').resolve(process.cwd(),'.env')});
 const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 const storage=require('./modules/storage'),database=require('./modules/database'),compute=require('./modules/compute'),network=require('./modules/network'),backup=require('./modules/backup'),host=require('./modules/server'),security=require('./modules/security'),agents=require('./modules/agents'),audit=require('./modules/audit');
-const HOST=process.env.FNT_HOST||'127.0.0.1',PORT=Number.parseInt(process.env.FNT_PORT||'8097',10),ROOT=path.resolve(__dirname,'..'),DASH=path.join(ROOT,'public','index.html');
+const HOST=process.env.FNT_HOST||'0.0.0.0',PORT=Number.parseInt(process.env.PORT||process.env.FNT_PORT||'8097',10),ROOT=path.resolve(__dirname,'..'),DASH=path.join(ROOT,'public','index.html');
 function send(res,code,obj){const b=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(b),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});res.end(b);}
 function admin(req,res){if(!security.authorized(req)){send(res,401,{ok:false,error:'Authentification administrateur requise.'});return false;}return true;}
 function body(req,limit=8192){return new Promise((resolve,reject)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>limit){reject(new Error('Payload trop volumineux'));req.destroy();}else s+=c;});req.on('end',()=>{try{resolve({raw:s,value:s?JSON.parse(s):{}})}catch{reject(new Error('JSON invalide'))}});req.on('error',reject);});}
