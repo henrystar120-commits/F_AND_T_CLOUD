@@ -1,0 +1,49 @@
+{
+  "services": [
+    {
+      "id": "core",
+      "name": "F&T CLOUD CORE",
+      "module": "core"
+    },
+    {
+      "id": "storage",
+      "name": "F&T STORAGE",
+      "module": "storage"
+    },
+    {
+      "id": "database",
+      "name": "F&T DATABASE",
+      "module": "database"
+    },
+    {
+      "id": "compute",
+      "name": "F&T COMPUTE",
+      "module": "compute"
+    },
+    {
+      "id": "network",
+      "name": "F&T NETWORK",
+      "module": "network"
+    },
+    {
+      "id": "monitor",
+      "name": "F&T MONITOR",
+      "module": "monitor"
+    },
+    {
+      "id": "backup",
+      "name": "F&T BACKUP",
+      "module": "backup"
+    },
+    {
+      "id": "server",
+      "name": "F&T SERVER",
+      "module": "server"
+    },
+    {
+      "id": "security",
+      "name": "F&T SECURITY",
+      "module": "security"
+    }
+  ]
+}

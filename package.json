@@ -1,0 +1,19 @@
+{
+  "name": "f-and-t-cloud-platform",
+  "version": "1.3.1",
+  "private": true,
+  "description": "F&T CLOUD multi-server control plane with hardened backups and encrypted agent credentials",
+  "scripts": {
+    "start": "node src/server.js",
+    "agent": "node src/agent/agent.js",
+    "check": "node --check src/server.js && node --check src/agent/agent.js && node --check src/modules/agents.js && node --check src/modules/backup.js && node --check src/modules/network.js && node --check src/modules/database.js && node --check src/modules/storage.js && node --check src/modules/compute.js && node --check src/modules/server.js && node --check src/modules/security.js && node --check src/modules/audit.js",
+    "test": "node scripts/self-test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.1"
+  }
+}

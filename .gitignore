@@ -1,0 +1,15 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+*.db
+backups/
+backup/
+F_AND_T_BACKUPS/
+data/
+storage/
+uploads/
+.DS_Store
