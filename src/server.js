@@ -16,9 +16,9 @@ async function serviceList(){const [s,d,c,n,a,bk]=await Promise.all([storage.sta
 {id:'security',name:'F&T SECURITY',status:security.tokenConfigured()?'online':'degraded',details:{adminTokenConfigured:security.tokenConfigured(),adminActionsProtected:true}},
 {id:'agents',name:'F&T AGENT HUB',status:'online',details:{registered:a.length,online:a.filter(x=>x.online).length,revoked:a.filter(x=>x.revokedAt).length,remoteExecution:false}}];}
 const srv=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');try{
- if(req.method==='GET'&&u.pathname==='/api/health')return send(res,200,{ok:true,service:'F&T CLOUD',version:'1.3.1',platform:'multi-server-control-plane',host:HOST,port:PORT,uptimeSeconds:Math.floor(process.uptime())});
- if(req.method==='GET'&&u.pathname==='/api/services')return send(res,200,{ok:true,checkedAt:new Date().toISOString(),services:await serviceList()});
- if(req.method==='GET'&&u.pathname==='/api/metrics'){const m=process.memoryUsage();return send(res,200,{ok:true,process:{pid:process.pid,node:process.version,uptimeSeconds:Math.floor(process.uptime()),memory:m},host:{hostname:os.hostname(),platform:os.platform(),architecture:os.arch(),cpuCount:os.cpus().length,totalMemoryBytes:os.totalmem(),freeMemoryBytes:os.freemem(),uptimeSeconds:Math.floor(os.uptime())}});}
+ if(req.method==='GET'&&u.pathname==='/api/health')return send(res,200,{ok:true,service:'F&T CLOUD',version:'1.3.1'});
+ if(req.method==='GET'&&u.pathname==='/api/services'){if(!admin(req,res))return;return send(res,200,{ok:true,checkedAt:new Date().toISOString(),services:await serviceList()});}
+ if(req.method==='GET'&&u.pathname==='/api/metrics'){if(!admin(req,res))return;const m=process.memoryUsage();return send(res,200,{ok:true,process:{node:process.version,uptimeSeconds:Math.floor(process.uptime()),memory:m},host:{platform:os.platform(),architecture:os.arch(),cpuCount:os.cpus().length,totalMemoryBytes:os.totalmem(),freeMemoryBytes:os.freemem()}});}
  if(req.method==='GET'&&u.pathname==='/api/agents/heartbeat')return send(res,405,{ok:false,error:'POST requis'});
  if(req.method==='POST'&&u.pathname==='/api/agents/heartbeat'){const b=await body(req,4096);const ok=await agents.heartbeat(b.raw,req.headers['x-fnt-timestamp'],req.headers['x-fnt-agent-id'],req.headers['x-fnt-signature']);return send(res,ok?200:401,{ok});}
  if(req.method==='GET'&&u.pathname==='/api/agents'){if(!admin(req,res))return;return send(res,200,{ok:true,agents:await agents.list()});}
@@ -27,9 +27,9 @@ const srv=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://loc
  if(req.method==='GET'&&u.pathname==='/api/audit'){if(!admin(req,res))return;return send(res,200,{ok:true,events:await audit.list(Number(u.searchParams.get('limit'))||100)});}
  if(req.method==='GET'&&u.pathname==='/api/backup/list'){if(!admin(req,res))return;return send(res,200,{ok:true,backups:await backup.listSnapshots()});}
  if(req.method==='POST'&&u.pathname==='/api/backup/create'){if(!admin(req,res))return;const b=await backup.createSnapshot();await audit.record('backup.created',{name:b.name,status:b.status,summary:b.summary||null});return send(res,b.status==='failed'?500:201,{ok:b.status!=='failed',backup:b});}
- if(req.method==='GET'&&u.pathname==='/api/server')return send(res,200,{ok:true,server:host.status()});
- if(req.method==='GET'&&u.pathname==='/api/compute')return send(res,200,{ok:true,compute:await compute.status()});
- if(req.method==='GET'&&u.pathname==='/api/platform')return send(res,200,{ok:true,name:'F&T CLOUD',version:'1.3.1',platform:'cross-platform',agentProtocol:'HMAC-SHA256 monotonic timestamp heartbeat',remoteExecution:false,supportedAgentOS:['Linux','Windows','macOS']});
+ if(req.method==='GET'&&u.pathname==='/api/server'){if(!admin(req,res))return;return send(res,200,{ok:true,server:host.status()});}
+ if(req.method==='GET'&&u.pathname==='/api/compute'){if(!admin(req,res))return;return send(res,200,{ok:true,compute:await compute.status()});}
+ if(req.method==='GET'&&u.pathname==='/api/platform'){if(!admin(req,res))return;return send(res,200,{ok:true,name:'F&T CLOUD',version:'1.3.1',platform:'cross-platform',agentProtocol:'HMAC-SHA256 monotonic timestamp heartbeat',remoteExecution:false,supportedAgentOS:['Linux','Windows','macOS']});}
  if(req.method==='GET'&&u.pathname==='/'){const b=await fs.readFile(DASH);res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'});return res.end(b);}
  return send(res,404,{ok:false,error:'Not found'});
  }catch(e){const message=String(e.message||'Request failed').slice(0,160);const clientError=/JSON invalide|Payload trop volumineux|ID requis|Agent ID invalide/.test(message);return send(res,clientError?400:500,{ok:false,error:message});}});
