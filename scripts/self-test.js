@@ -28,6 +28,11 @@ const crypto = require('node:crypto');
     assert.ok(!saved.includes(created.secret), 'Le secret ne doit pas être enregistré en clair.');
     assert.ok(saved.includes('secretEnc'), 'Le secret chiffré doit être présent.');
 
+    const oldSecret = created.secret;
+    const rotated = await agents.rotate(created.id);
+    assert.equal(rotated.id, created.id);
+    assert.notEqual(rotated.secret, oldSecret, 'La rotation doit créer un nouveau secret.');
+
     const timestamp = String(Date.now());
     const payload = JSON.stringify({
       id: created.id, host: 'test-host', os: 'Linux',
@@ -35,9 +40,11 @@ const crypto = require('node:crypto');
       totalMemoryBytes: 1024, freeMemoryBytes: 512,
       uptimeSeconds: 10, agentVersion: '1.1.0'
     });
-    const signature = crypto.createHmac('sha256', created.secret)
+    const signature = crypto.createHmac('sha256', rotated.secret)
       .update(timestamp + '.' + payload).digest('hex');
 
+    const oldSignature = crypto.createHmac('sha256', oldSecret).update(timestamp + '.' + payload).digest('hex');
+    assert.equal(await agents.heartbeat(payload, timestamp, created.id, oldSignature), false, 'L ancien secret doit être rejeté.');
     assert.equal(await agents.heartbeat(payload, timestamp, created.id, signature), true);
     assert.equal(await agents.heartbeat(payload, timestamp, created.id, signature), false, 'Le rejeu doit être rejeté.');
     assert.equal((await agents.list()).find(agent => agent.id === created.id).online, true);

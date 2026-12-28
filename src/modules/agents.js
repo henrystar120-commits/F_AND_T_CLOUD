@@ -146,6 +146,26 @@ async function revoke(id) {
 }
 
 
+async function rotate(id) {
+  id = String(id || '');
+  if (!ID.test(id)) throw new Error('Agent ID invalide.');
+  encryptionKey();
+
+  const data = await read();
+  const agent = data.agents.find(item => item.id === id);
+  if (!agent) return null;
+  if (agent.revokedAt) throw new Error('Agent révoqué : réactivation explicite requise.');
+
+  const secret = token();
+  agent.secretEnc = encryptSecret(secret);
+  delete agent.secret;
+  agent.lastSeen = null;
+  agent.lastTimestamp = 0;
+  agent.telemetry = null;
+
+  await write(data);
+  return { id: agent.id, name: agent.name, secret, controllerPath: '/api/agents/heartbeat' };
+}
 async function migrateSecrets() {
   const data = await read();
   const legacy = data.agents.some(agent => typeof agent.secret === 'string' && agent.secret);
@@ -153,4 +173,4 @@ async function migrateSecrets() {
   return { migrated: legacy, agents: data.agents.length };
 }
 
-module.exports = { create, list, heartbeat, revoke, migrateSecrets };
+module.exports = { create, list, heartbeat, revoke, rotate, migrateSecrets };
